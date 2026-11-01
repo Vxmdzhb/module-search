@@ -6,7 +6,7 @@ Site-wide full-text search with its index crawler — the **Search** module of [
 
 - Module key: `search` (switch it on in the site's `resources/config/Modules.config.php`)
 - Pages: `admin_search`, `site_search`
-- Requires: `astrx/cms`, `astrx/framework`, `astrx/library`
+- Requires: `astrx/auth`, `astrx/cms`, `astrx/csrf`, `astrx/http`, `astrx/i18n`, `astrx/kernel`, `astrx/module`, `astrx/result`, `astrx/routing`, `astrx/session`, `astrx/support`, `astrx/template`
 
 The Search page is the site's one search box. Its first tab, **This site**,
 searches news, pages, comments and board posts through a MariaDB FULLTEXT
@@ -40,9 +40,27 @@ Composer where to find the package and the AstrX packages it depends on:
     "prefer-stable": true,
     "repositories": [
         { "type": "vcs", "url": "https://github.com/Vxmdzhb/module-search" },
-        { "type": "vcs", "url": "https://github.com/Vxmdzhb/cms" },
-        { "type": "vcs", "url": "https://github.com/Vxmdzhb/framework" },
-        { "type": "vcs", "url": "https://github.com/Vxmdzhb/library" }
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/result" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/support" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/config" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/auth" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/api" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/http" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/i18n" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/session" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/kernel" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/routing" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/template" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/captcha" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/csrf" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/error-handler" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/identicon" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/image" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/mail" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/injector" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/module" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/pagination" },
+        { "type": "vcs", "url": "https://github.com/Vxmdzhb/cms" }
     ]
 }
 ```
