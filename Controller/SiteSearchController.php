@@ -65,7 +65,7 @@ final class SiteSearchController extends AbstractController
 
         $slug   = $this->t->t('WORDING_SEARCH');
         $q      = self::queryStr($this->request, 'q');
-        $page   = max(1, self::queryInt($this->request, 'page', 1));
+        $page   = max(1, self::queryInt($this->request, 'pn', self::queryInt($this->request, 'page', 1)));
         $tabs   = $this->tabs();
         $source = self::queryStr($this->request, 'source');
         if (!isset($tabs[$source])) {
@@ -97,10 +97,10 @@ final class SiteSearchController extends AbstractController
             $moreUrl     = $result->moreUrl;
             $state       = ['q' => $q, 'source' => $source];
             if ($page > 1) {
-                $prevUrl = $this->urlGen->toPage($slug, $state + ['page' => $page - 1]);
+                $prevUrl = $this->urlGen->toPage($slug, $state + ['pn' => $page - 1]);
             }
             if ($result->hasNext) {
-                $nextUrl = $this->urlGen->toPage($slug, $state + ['page' => $page + 1]);
+                $nextUrl = $this->urlGen->toPage($slug, $state + ['pn' => $page + 1]);
             }
         }
 
