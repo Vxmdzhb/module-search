@@ -198,7 +198,6 @@ final class SearchSources
         /** @var list<array<string,mixed>> $rows */
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $boardBase = $this->boardBase();
         $out       = [];
         foreach ($rows as $row) {
             $slug    = $this->s($row['slug'] ?? null);
@@ -211,8 +210,7 @@ final class SearchSources
                 // matching lines up with the live LIKE fallback, which also
                 // matches on body_raw.
                 'body'     => $this->s($row['body_raw'] ?? null),
-                'url'      => $boardBase . '/' . rawurlencode($slug)
-                            . '/thread/' . $this->i($row['thread_id'] ?? null)
+                'url'      => $this->boardThreadUrl($slug, $this->i($row['thread_id'] ?? null))
                             . '#p' . $this->i($row['no'] ?? null),
                 'doc_time' => $this->i($row['ts'] ?? null),
             ];
@@ -446,7 +444,6 @@ final class SearchSources
         /** @var list<array<string,mixed>> $rows */
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $boardBase = $this->boardBase();
         $out       = [];
         foreach ($rows as $row) {
             $slug    = $this->s($row['slug'] ?? null);
@@ -456,9 +453,8 @@ final class SearchSources
                 'ref_id'  => $this->i($row['id'] ?? null),
                 'title'   => $subject !== '' ? $subject : ('/' . $slug . '/'),
                 'excerpt' => $this->excerpt($this->s($row['body_html'] ?? null)),
-                'url'     => $boardBase . '/' . rawurlencode($slug)
-                           . '/thread/' . $this->i($row['thread_id'] ?? null)
-                           . '#p' . $this->i($row['no'] ?? null),
+                'url'     => $this->boardThreadUrl($slug, $this->i($row['thread_id'] ?? null))
+                            . '#p' . $this->i($row['no'] ?? null),
                 'time'    => $this->i($row['ts'] ?? null),
             ];
         }
@@ -485,10 +481,13 @@ final class SearchSources
         return $this->urlGen->toPage($this->t->t('WORDING_MAIN', fallback: 'WORDING_MAIN'));
     }
 
-    /** URL of the board root (board hits are relative to it). */
-    private function boardBase(): string
+    /** URL of a board thread, in either routing mode. */
+    private function boardThreadUrl(string $slug, int $threadId): string
     {
-        return $this->urlGen->toPage($this->t->t('WORDING_BOARD', fallback: 'WORDING_BOARD'));
+        return $this->urlGen->toPagePath(
+            $this->t->t('WORDING_BOARD', fallback: 'WORDING_BOARD'),
+            [$slug, 'thread', (string) $threadId],
+        );
     }
 
     /**
