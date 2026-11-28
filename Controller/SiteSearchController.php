@@ -8,7 +8,7 @@ use AstrX\Http\Request;
 use AstrX\I18n\Translator;
 use AstrX\Kernel\AbstractController;
 use AstrX\Module\ModuleRegistry;
-use AstrX\News\NewsPermission;
+use AstrX\Page\PagePermission;
 use AstrX\Result\DiagnosticsCollector;
 use AstrX\Result\Result;
 use AstrX\Routing\UrlGenerator;
@@ -30,7 +30,7 @@ use AstrX\Template\TemplateVars;
  * The page is seeded with file_name 'site_search', so the reflection router
  * resolves it to this class; its URL slug is WORDING_SEARCH ('search'). The
  * query lives in the URL (`q`, `source`, `type`, `page`), so every result page
- * can be bookmarked. Public: gated by NEWS_VIEW (granted to guests).
+ * can be bookmarked. Public: gated by page.view (granted to guests).
  */
 final class SiteSearchController extends AbstractController
 {
@@ -58,9 +58,8 @@ final class SiteSearchController extends AbstractController
     {
         $this->t->load('Search');
 
-        if ($this->gate->cannot(NewsPermission::VIEW)) {
-            http_response_code(404);
-            exit;
+        if ($this->gate->cannot(PagePermission::VIEW)) {
+            return $this->notFound();
         }
 
         $slug   = $this->t->t('WORDING_SEARCH');

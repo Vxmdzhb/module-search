@@ -1,7 +1,7 @@
 -- ============================================================
 -- SITE-WIDE SEARCH PAGE (news + pages + comments + board posts) + public navbar
 -- Slug WORDING_SEARCH ('search'); file_name 'site_search' resolves to
--- SiteSearchController via the reflection router. Public (gated by NEWS_VIEW).
+-- SiteSearchController via the reflection router. Public (gated by page.view).
 -- ============================================================
 INSERT IGNORE INTO `page` (url_id, i18n, file_name, template, controller, hidden, comments)
 VALUES

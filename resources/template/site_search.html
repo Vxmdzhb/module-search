@@ -4,7 +4,8 @@
        rem/em, no border-radius. Two accents, the same as the web search page,
        colour the RESULTS only (titles blue, addresses and facts green), so the
        page still reads as part of the site in every theme. */
-    #site_search{--ss-border:currentColor;--ss-accent:#5b9bff;--ss-url:#54b054;--ss-file:#c9a227;background:transparent;color:inherit;}
+    /* Accent colours mixed with the site's text colour, so they stay readable on light and dark site themes alike. */
+    #site_search{--ss-border:currentColor;--ss-accent:color-mix(in srgb, #5b9bff 45%, currentColor);--ss-url:color-mix(in srgb, #54b054 45%, currentColor);--ss-file:color-mix(in srgb, #c9a227 45%, currentColor);background:transparent;color:inherit;}
     #site_search a{text-decoration:none;color:inherit;}
     #site_search a:hover{text-decoration:underline;}
     .search-header{border-bottom:1px solid var(--ss-border);margin-bottom:8px;padding-bottom:5px;}
