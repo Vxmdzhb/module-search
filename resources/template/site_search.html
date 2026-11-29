@@ -36,6 +36,11 @@
     #site_search .search-result .search-links a{border:1px solid var(--ss-accent);color:var(--ss-accent);padding:0 8px;margin-right:6px;}
     .search-footer{margin:10px 0;display:flex;gap:14px;flex-wrap:wrap;}
     #site_search .search-footer a{border:1px solid var(--ss-accent);color:var(--ss-accent);padding:2px 10px;}
+    #site_search .search-bangs{font-size:12px;margin:4px 0 8px;}
+    #site_search .search-bangs dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:4px 0;}
+    #site_search .search-bangs dt{font-family:monospace;}
+    #site_search .search-bangs dd{margin:0;}
+    #site_search .search-bangs h3{font-size:12px;margin:6px 0 2px;}
     </style>
 
     <div class="search-header"><h1>{{lbl_heading}}</h1></div>
@@ -54,6 +59,17 @@
         </label></p>
         {{/is_site_tab}}
     </form>
+
+    <details class="search-bangs">
+        <summary>{{lbl_bangs}}</summary>
+        <p>{{lbl_bangs_intro}}</p>
+        <h3>{{lbl_bangs_own}}</h3>
+        <dl>{{#bang_own}}<dt>{{bangs}}</dt><dd>{{label}}</dd>{{/bang_own}}</dl>
+        {{#has_bang_external}}
+        <h3>{{lbl_bangs_external}}</h3>
+        <dl>{{#bang_external}}<dt>{{bangs}}</dt><dd>{{label}}</dd>{{/bang_external}}</dl>
+        {{/has_bang_external}}
+    </details>
 
     {{#has_tabs}}
     <nav class="search-tabs">

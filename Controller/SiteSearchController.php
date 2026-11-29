@@ -5,6 +5,7 @@ namespace AstrX\Search\Controller;
 
 use AstrX\Auth\Gate;
 use AstrX\Http\Request;
+use AstrX\Http\Response;
 use AstrX\I18n\Translator;
 use AstrX\Kernel\AbstractController;
 use AstrX\Module\ModuleRegistry;
@@ -12,6 +13,7 @@ use AstrX\Page\PagePermission;
 use AstrX\Result\DiagnosticsCollector;
 use AstrX\Result\Result;
 use AstrX\Routing\UrlGenerator;
+use AstrX\Search\Bangs;
 use AstrX\Search\SiteSearchService;
 use AstrX\Search\Tab\SearchHit;
 use AstrX\Search\Tab\SearchTab;
@@ -31,6 +33,10 @@ use AstrX\Template\TemplateVars;
  * resolves it to this class; its URL slug is WORDING_SEARCH ('search'). The
  * query lives in the URL (`q`, `source`, `type`, `page`), so every result page
  * can be bookmarked. Public: gated by page.view (granted to guests).
+ *
+ * A query with a bang ({@see Bangs}) is redirected before anything is
+ * searched: to a tab of this page for the site's own bangs, or to the admin's
+ * address for an external one.
  */
 final class SiteSearchController extends AbstractController
 {
@@ -50,6 +56,7 @@ final class SiteSearchController extends AbstractController
         private readonly UrlGenerator   $urlGen,
         private readonly SiteSearchService $search,
         private readonly ModuleRegistry $modules,
+        private readonly Bangs          $bangs,
     ) {
         parent::__construct($collector);
     }
@@ -73,6 +80,25 @@ final class SiteSearchController extends AbstractController
         $type = self::queryStr($this->request, 'type');
         if (!in_array($type, self::TYPES, true)) {
             $type = 'all';
+        }
+
+        $internal = $this->internalBangs($tabs);
+        $bang = Bangs::parse($q);
+        if ($bang !== null) {
+            $to = null;
+            if (isset($internal[$bang['name']])) {
+                $params = ['source' => $internal[$bang['name']]];
+                if ($bang['rest'] !== '') {
+                    $params['q'] = $bang['rest'];
+                }
+                $to = $this->urlGen->toPage($slug, $params);
+            } elseif (isset($this->bangs->external()[$bang['name']]) && $bang['rest'] !== '') {
+                $to = Bangs::target($this->bangs->external()[$bang['name']], $bang['rest']);
+            }
+            if ($to !== null) {
+                Response::redirect($to)->send()->drainTo($this->collector);
+                exit;
+            }
         }
 
         $hits        = [];
@@ -141,8 +167,85 @@ final class SiteSearchController extends AbstractController
         $this->ctx->set('has_more_url',   $moreUrl !== '');
         $this->ctx->set('more_url',       $moreUrl);
         $this->setLabels();
+        $this->setBangHelp($internal, $tabRows);
 
         return $this->ok();
+    }
+
+    /**
+     * The site's own bangs: alias => tab key. Each tab answers its key, the
+     * key without a final "s", its one-word label and its first letter, in
+     * that order of priority; an alias another tab already holds is skipped.
+     *
+     * @param array<string, SearchTab> $tabs
+     * @return array<string,string>
+     */
+    private function internalBangs(array $tabs): array
+    {
+        $labels = [self::SITE => $this->t->t('search.tab.site')];
+        foreach ($tabs as $key => $tab) {
+            $labels[$key] = $tab->label();
+        }
+        $map = [];
+        $offer = static function (string $alias, string $key) use (&$map): void {
+            $alias = strtolower($alias);
+            if (preg_match('/^[a-z0-9][a-z0-9_.-]{0,23}$/', $alias) === 1 && !isset($map[$alias])) {
+                $map[$alias] = $key;
+            }
+        };
+        $offer('site', self::SITE);
+        $offer('s', self::SITE);
+        foreach (array_keys($labels) as $key) {
+            $offer($key, $key);
+        }
+        foreach (array_keys($labels) as $key) {
+            if (strlen($key) > 2 && str_ends_with($key, 's')) {
+                $offer(substr($key, 0, -1), $key);
+            }
+        }
+        foreach ($labels as $key => $label) {
+            $offer($label, $key);
+        }
+        $firsts = array_count_values(array_map(static fn(string $k): string => $k[0], array_keys($labels)));
+        foreach (array_keys($labels) as $key) {
+            if ($firsts[$key[0]] === 1) {
+                $offer($key[0], $key);
+            }
+        }
+        return $map;
+    }
+
+    /**
+     * The list of bangs under the form.
+     *
+     * @param array<string,string>                    $internal
+     * @param list<array{key:string, label:string}>   $tabRows
+     */
+    private function setBangHelp(array $internal, array $tabRows): void
+    {
+        $byTab = [];
+        foreach ($internal as $alias => $key) {
+            $byTab[$key][] = '!' . $alias;
+        }
+        $own = [];
+        foreach ($tabRows as $row) {
+            if (isset($byTab[$row['key']])) {
+                $own[] = ['bangs' => implode(' ', $byTab[$row['key']]), 'label' => $row['label']];
+            }
+        }
+        $ext = [];
+        foreach ($this->bangs->external() as $name => $url) {
+            if (!isset($internal[$name])) {
+                $ext[] = ['bangs' => '!' . $name, 'label' => (string) parse_url($url, PHP_URL_HOST)];
+            }
+        }
+        $this->ctx->set('bang_own', $own);
+        $this->ctx->set('bang_external', $ext);
+        $this->ctx->set('has_bang_external', $ext !== []);
+        $this->ctx->set('lbl_bangs', $this->t->t('search.bangs.heading'));
+        $this->ctx->set('lbl_bangs_intro', $this->t->t('search.bangs.intro'));
+        $this->ctx->set('lbl_bangs_own', $this->t->t('search.bangs.own'));
+        $this->ctx->set('lbl_bangs_external', $this->t->t('search.bangs.external'));
     }
 
     /**

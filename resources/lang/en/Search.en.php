@@ -36,4 +36,8 @@ return [
     'search.next'                => 'Next',
     'search.more_options'        => 'More options',
     'search.more_files'          => 'more files',
+    'search.bangs.heading' => 'Shortcuts (bangs)',
+    'search.bangs.intro' => 'Start or end a search with one of these to send it straight there: "!o forum" searches onion sites for "forum".',
+    'search.bangs.own' => 'On this site',
+    'search.bangs.external' => 'Elsewhere (you leave this site)',
 ];

@@ -57,6 +57,20 @@
 </form>
 {{/is_running}}
 
+{{! ── Bangs ──────────────────────────────────────────────────────────────── }}
+{{#can_config}}
+<h3>{{bangs_heading}}</h3>
+<p>{{bangs_intro}}</p>
+<form method="POST">
+  <input type="hidden" name="prg_id" value="{{prg_id}}">
+  <input type="hidden" name="_csrf"  value="{{csrf_token}}">
+  <input type="hidden" name="action" value="save_bangs">
+  <p><label for="search_bangs">{{bangs_label}}</label><br>
+    <textarea id="search_bangs" name="bangs" rows="10" cols="80" spellcheck="false">{{bangs_text}}</textarea></p>
+  <p><button type="submit" class="input">{{btn_save}}</button></p>
+</form>
+{{/can_config}}
+
 {{! ── Manual command line ────────────────────────────────────────────────── }}
 <h3>{{cli_heading}}</h3>
 <p>{{cli_intro}}</p>

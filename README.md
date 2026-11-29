@@ -6,7 +6,7 @@ Site-wide full-text search with its index crawler — the **Search** module of [
 
 - Module key: `search` (switch it on in the site's `resources/config/Modules.config.php`)
 - Pages: `admin_search`, `site_search`
-- Requires: `astrx/auth`, `astrx/cms`, `astrx/csrf`, `astrx/http`, `astrx/i18n`, `astrx/kernel`, `astrx/module`, `astrx/result`, `astrx/routing`, `astrx/session`, `astrx/support`, `astrx/template`
+- Requires: `astrx/auth`, `astrx/cms`, `astrx/config`, `astrx/csrf`, `astrx/http`, `astrx/i18n`, `astrx/kernel`, `astrx/module`, `astrx/result`, `astrx/routing`, `astrx/session`, `astrx/support`, `astrx/template`
 
 The Search page is the site's one search box. Its first tab, **This site**,
 searches news, pages, comments and board posts through a MariaDB FULLTEXT

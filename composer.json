@@ -16,6 +16,7 @@
         "ext-pdo": "*",
         "astrx/auth": "self.version",
         "astrx/cms": "self.version",
+        "astrx/config": "self.version",
         "astrx/csrf": "self.version",
         "astrx/http": "self.version",
         "astrx/i18n": "self.version",

@@ -5,6 +5,8 @@ namespace AstrX\Search\Controller;
 
 use AstrX\Admin\AuditLogger;
 use AstrX\Auth\Gate;
+use AstrX\Config\ConfigWriter;
+use AstrX\Search\Bangs;
 use AstrX\Csrf\CsrfHandler;
 use AstrX\Http\Request;
 use AstrX\Http\Response;
@@ -68,6 +70,8 @@ final class AdminSearchController extends AbstractController
         private readonly AuditLogger            $audit,
         private readonly SearchIndexer          $indexer,
         private readonly Paths                  $paths,
+        private readonly Bangs                  $bangs,
+        private readonly ConfigWriter           $writer,
     ) {
         parent::__construct($collector);
     }
@@ -115,8 +119,33 @@ final class AdminSearchController extends AbstractController
             'rebuild_now'     => $this->rebuildNow(),
             'request_rebuild' => $this->queueRebuild(),
             'reset_job'       => $this->resetJob(),
+            'save_bangs'      => $this->saveBangs(self::mStr($posted, 'bangs', '')),
             default           => null,
         };
+    }
+
+    /**
+     * Save the external bangs: one "name address" per line, {q} in the
+     * address. Nothing is saved while a line is wrong; the message names it.
+     */
+    private function saveBangs(string $text): void
+    {
+        if ($this->gate->cannot(AdminPermission::CONFIG_SYSTEM)) {
+            $this->flash->set('error', $this->t->t('admin.forbidden'));
+            return;
+        }
+        $parsed = Bangs::parseLines($text);
+        if ($parsed['bad'] !== []) {
+            $this->flash->set('error', $this->t->t('admin.search.bangs.bad_lines',
+                ['lines' => implode(', ', $parsed['bad'])]));
+            return;
+        }
+        $r = $this->writer->write('Search', ['Bangs' => ['external' => $parsed['bangs']]]);
+        $r->drainTo($this->collector);
+        if ($r->isOk()) {
+            $this->flash->set('success', $this->t->t('admin.config.saved'));
+            $this->audit->log('config.save', 'Search.config.php')->drainTo($this->collector);
+        }
     }
 
     /**
@@ -195,6 +224,8 @@ final class AdminSearchController extends AbstractController
         $status = $this->indexer->status();
 
         $this->ctx->set('csrf_token', $this->csrf->generate(self::FORM));
+        $this->ctx->set('bangs_text', Bangs::format($this->bangs->external()));
+        $this->ctx->set('can_config', $this->gate->can(AdminPermission::CONFIG_SYSTEM));
         $this->ctx->set('prg_id',     $this->prg->createId($selfUrl));
 
         $this->ctx->set('job_status',   $this->statusLabel($status['status']));
@@ -232,6 +263,10 @@ final class AdminSearchController extends AbstractController
     private function setI18n(): void
     {
         $this->ctx->set('heading', $this->t->t('admin.search.heading'));
+        $this->ctx->set('bangs_heading', $this->t->t('admin.search.bangs.heading'));
+        $this->ctx->set('bangs_intro',   $this->t->t('admin.search.bangs.intro'));
+        $this->ctx->set('bangs_label',   $this->t->t('admin.search.bangs.label'));
+        $this->ctx->set('btn_save',      $this->t->t('admin.search.bangs.save'));
         $this->ctx->set('intro',   $this->t->t('admin.search.intro'));
 
         $this->ctx->set('lbl_status',       $this->t->t('admin.search.status'));

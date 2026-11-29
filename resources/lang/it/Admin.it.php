@@ -36,4 +36,9 @@ return [
     'admin.search.cli_note'        => 'Esegui questo comando con il binario php da riga di comando (CLI), non con php-fpm — il demone FPM non può eseguire uno script CLI.',
     'admin.search.cron_heading'    => 'Pianificato (cron)',
     'admin.search.cron_intro'      => 'Ricostruisci ogni 15 minuti, ma solo quando è stata richiesta una ricostruzione:',
+    'admin.search.bangs.heading' => 'Bang',
+    'admin.search.bangs.intro' => 'Le ricerche che iniziano o finiscono con "!nome" vanno direttamente a quell\'indirizzo. Le schede del sito hanno bang proprie (!web, !onion, !git…), che hanno la precedenza su queste.',
+    'admin.search.bangs.label' => 'Una per riga: un nome, uno spazio, poi un indirizzo http(s) con {q} dove va la ricerca.',
+    'admin.search.bangs.save' => 'Salva le bang',
+    'admin.search.bangs.bad_lines' => 'Non è stato salvato nulla: la riga {lines} non è "nome indirizzo-con-{q}".',
 ];

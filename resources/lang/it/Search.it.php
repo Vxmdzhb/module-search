@@ -36,4 +36,8 @@ return [
     'search.next'                => 'Successiva',
     'search.more_options'        => 'Altre opzioni',
     'search.more_files'          => 'altri file',
+    'search.bangs.heading' => 'Scorciatoie (bang)',
+    'search.bangs.intro' => 'Inizia o finisci una ricerca con una di queste per mandarla direttamente lì: "!o forum" cerca "forum" fra i siti onion.',
+    'search.bangs.own' => 'Su questo sito',
+    'search.bangs.external' => 'Altrove (lasci questo sito)',
 ];

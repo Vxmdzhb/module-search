@@ -36,4 +36,9 @@ return [
     'admin.search.cli_note'        => 'Run this with the php command-line binary (CLI), not php-fpm — the FPM daemon cannot run a CLI script.',
     'admin.search.cron_heading'    => 'Scheduled (cron)',
     'admin.search.cron_intro'      => 'Rebuild every 15 minutes, but only when a rebuild has been requested:',
+    'admin.search.bangs.heading' => 'Bangs',
+    'admin.search.bangs.intro' => 'Searches that start or end with "!name" go straight to that address. The site\'s own tabs have bangs of their own (!web, !onion, !git…), which win over these.',
+    'admin.search.bangs.label' => 'One per line: a name, a space, then an http(s) address with {q} where the query goes.',
+    'admin.search.bangs.save' => 'Save the bangs',
+    'admin.search.bangs.bad_lines' => 'Nothing was saved: line {lines} is not "name address-with-{q}".',
 ];
