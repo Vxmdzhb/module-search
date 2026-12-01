@@ -51,8 +51,8 @@ final class Bangs
     {
         $out = [];
         foreach ($v as $name => $url) {
-            if (is_string($name) && is_string($url) && count($out) < self::MAX) {
-                $name = strtolower(trim($name));
+            if (is_string($url) && count($out) < self::MAX) {
+                $name = strtolower(trim((string) $name));
                 if (preg_match(self::NAME, $name) === 1 && self::validTemplate($url)) {
                     $out[$name] = trim($url);
                 }
